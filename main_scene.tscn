@@ -1,0 +1,62 @@
+[gd_scene load_steps=10 format=3 uid="uid://c5m4k8qar7n2x"]
+
+[ext_resource type="PackedScene" uid="uid://bxqy7j5h8n2qh" path="res://train_wagon.tscn" id="1_wagon"]
+[ext_resource type="PackedScene" uid="uid://d4lap8m7n6q5r" path="res://second_wagon.tscn" id="2_wagon2"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+
+[sub_resource type="Sky" id="Sky_sky"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_env"]
+background_mode = 2
+sky = SubResource("Sky_sky")
+tonemap_mode = 2
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(50, 50)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(50, 0.2, 50)
+
+[sub_resource type="Curve3D" id="Curve3D_serpentine_path"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_road_material"]
+albedo_color = Color(0.1, 0.1, 0.1, 1)
+
+[node name="MainScene" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_env")
+
+[node name="TrainWagon" parent="." instance=ExtResource("1_wagon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -1.0969689)
+
+[node name="Camera3D" type="Camera3D" parent="TrainWagon"]
+transform = Transform3D(-1, 5.0143647e-08, -7.161255e-08, 0, 0.81915206, 0.57357645, 8.742278e-08, 0.57357645, -0.81915206, 0, 1.7289948, -5.5874014)
+
+[node name="SecondWagon" parent="." instance=ExtResource("2_wagon2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -3.5)
+leader = NodePath("../TrainWagon")
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.84456635, -0.061882973, 0.9732523)
+mesh = SubResource("PlaneMesh_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 5, 0)
+shadow_enabled = true
+
+[node name="Path3D" type="Path3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+curve = SubResource("Curve3D_serpentine_path")
+
+[node name="CSGPolygon3D" type="CSGPolygon3D" parent="Path3D"]
+transform = Transform3D(-4.371139e-08, 0, -1, 0.11408757, 0.99347067, -4.986926e-09, 0.99347067, -0.11408757, -4.342598e-08, -1, 0.26281214, 11)
+material_override = SubResource("StandardMaterial3D_road_material")
+polygon = PackedVector2Array(4, 0, -4, 0, -4, 0.1, 4, 0.1)
